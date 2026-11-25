@@ -8,18 +8,12 @@ use Inertia\Middleware;
 class HandleInertiaRequests extends Middleware
 {
     /**
-     * The root template that's loaded on the first page visit.
-     *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
-     * @var string
+     * Plantilla principal de la aplicación.
      */
     protected $rootView = 'app';
 
     /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
+     * Determina la versión actual de los recursos.
      */
     public function version(Request $request): ?string
     {
@@ -27,21 +21,31 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
+     * Datos compartidos con las páginas de Inertia.
      *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
     {
+        $usuario = $request->user();
+
         return [
             ...parent::share($request),
+
             'name' => config('app.name'),
+
             'auth' => [
-                'user' => $request->user(),
+                'user' => $usuario,
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+
+            'sidebarOpen' =>
+                ! $request->hasCookie('sidebar_state') ||
+                $request->cookie('sidebar_state') === 'true',
+
+            'notificacionesSinLeer' => fn (): int =>
+                $usuario?->role === 'estudiante'
+                    ? $usuario->unreadNotifications()->count()
+                    : 0,
         ];
     }
 }

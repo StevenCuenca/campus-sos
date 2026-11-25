@@ -28,11 +28,13 @@ El core propuesto contempla ayudas verificadas, niveles de colaboración, Campus
 El sistema utiliza el patrón Modelo-Vista-Controlador.
 
 **Modelos:**
+
 - `User`: administra usuarios, roles y su relación con facultades.
 - `Facultad`: representa las facultades universitarias.
 - `Solicitud`: representa las solicitudes de ayuda.
 
 **Controladores:**
+
 - `FacultadController`: operaciones CRUD de facultades.
 - `EstudianteController`: asignación de estudiantes a facultades.
 - `RankingController`: cálculo de indicadores de participación.
@@ -215,6 +217,7 @@ Estas pruebas no sustituyen las comprobaciones específicas de las funcionalidad
 ## 12. Estado del proyecto
 
 **Implementado:**
+
 - Autenticación y roles.
 - CRUD de solicitudes.
 - Administración MVC de facultades.
@@ -224,6 +227,7 @@ Estas pruebas no sustituyen las comprobaciones específicas de las funcionalidad
 - Versionamiento en GitHub.
 
 **Pendiente o planificado:**
+
 - Índice completo de colaboración.
 - Ayudas verificadas y CampusPoints.
 - Despliegue público y su verificación.

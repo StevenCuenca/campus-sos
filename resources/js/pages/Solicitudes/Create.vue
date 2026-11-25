@@ -50,9 +50,7 @@ const seleccionarDuracion = (minutos: number) => {
 const publicar = () => {
     if (modoTiempo.value === 'ahora') {
         const inicio = new Date();
-        const fin = new Date(
-            inicio.getTime() + duracion.value * 60 * 1000,
-        );
+        const fin = new Date(inicio.getTime() + duracion.value * 60 * 1000);
 
         form.inicia_en = formatearFecha(inicio);
         form.expira_en = formatearFecha(fin);
@@ -67,7 +65,6 @@ const publicar = () => {
 
     <main class="min-h-screen bg-[#F8F5F3] p-4 md:p-8">
         <div class="mx-auto w-full max-w-4xl">
-
             <!-- ENCABEZADO -->
             <section class="mb-8">
                 <p
@@ -76,9 +73,7 @@ const publicar = () => {
                     CAMPUSSOS
                 </p>
 
-                <h1
-                    class="text-2xl font-bold text-[#30171E] md:text-3xl"
-                >
+                <h1 class="text-2xl font-bold text-[#30171E] md:text-3xl">
                     Publicar un SOS
                 </h1>
 
@@ -104,7 +99,7 @@ const publicar = () => {
                         v-model="form.titulo"
                         type="text"
                         placeholder="Ej: Necesito un cargador USB-C"
-                        class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none transition placeholder:text-[#9B8F93] focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
+                        class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] transition outline-none placeholder:text-[#9B8F93] focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
                     />
 
                     <p
@@ -127,7 +122,7 @@ const publicar = () => {
                         v-model="form.descripcion"
                         rows="4"
                         placeholder="Explica brevemente cómo pueden ayudarte..."
-                        class="w-full resize-none rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none transition placeholder:text-[#9B8F93] focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
+                        class="w-full resize-none rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] transition outline-none placeholder:text-[#9B8F93] focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
                     ></textarea>
 
                     <p
@@ -155,25 +150,15 @@ const publicar = () => {
                                 Selecciona una categoría
                             </option>
 
-                            <option value="prestamo">
-                                Préstamo
-                            </option>
+                            <option value="prestamo">Préstamo</option>
 
-                            <option value="academico">
-                                Ayuda académica
-                            </option>
+                            <option value="academico">Ayuda académica</option>
 
-                            <option value="tecnologia">
-                                Tecnología
-                            </option>
+                            <option value="tecnologia">Tecnología</option>
 
-                            <option value="companero">
-                                Buscar compañero
-                            </option>
+                            <option value="companero">Buscar compañero</option>
 
-                            <option value="otro">
-                                Otro
-                            </option>
+                            <option value="otro">Otro</option>
                         </select>
 
                         <p
@@ -195,7 +180,7 @@ const publicar = () => {
                             v-model="form.ubicacion"
                             type="text"
                             placeholder="Ej: Biblioteca"
-                            class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none transition placeholder:text-[#9B8F93] focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
+                            class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] transition outline-none placeholder:text-[#9B8F93] focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
                         />
 
                         <p
@@ -219,26 +204,18 @@ const publicar = () => {
                         v-model="form.urgencia"
                         class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none focus:border-[#7A1631]"
                     >
-                        <option value="baja">
-                            🟢 Baja
-                        </option>
+                        <option value="baja">🟢 Baja</option>
 
-                        <option value="media">
-                            🟡 Media
-                        </option>
+                        <option value="media">🟡 Media</option>
 
-                        <option value="alta">
-                            🔴 Alta
-                        </option>
+                        <option value="alta">🔴 Alta</option>
                     </select>
                 </div>
 
                 <!-- TIEMPO -->
                 <section class="border-t border-[#E8DFE1] pt-6">
                     <div class="mb-5">
-                        <h2
-                            class="text-lg font-bold text-[#30171E]"
-                        >
+                        <h2 class="text-lg font-bold text-[#30171E]">
                             ¿Cuándo necesitas ayuda?
                         </h2>
 
@@ -259,15 +236,11 @@ const publicar = () => {
                             "
                             @click="modoTiempo = 'ahora'"
                         >
-                            <div
-                                class="font-semibold text-[#30171E]"
-                            >
+                            <div class="font-semibold text-[#30171E]">
                                 ⚡ Lo necesito ahora
                             </div>
 
-                            <div
-                                class="mt-1 text-xs text-[#6F6266]"
-                            >
+                            <div class="mt-1 text-xs text-[#6F6266]">
                                 La solicitud comienza inmediatamente.
                             </div>
                         </button>
@@ -282,15 +255,11 @@ const publicar = () => {
                             "
                             @click="modoTiempo = 'programar'"
                         >
-                            <div
-                                class="font-semibold text-[#30171E]"
-                            >
+                            <div class="font-semibold text-[#30171E]">
                                 📅 Programar
                             </div>
 
-                            <div
-                                class="mt-1 text-xs text-[#6F6266]"
-                            >
+                            <div class="mt-1 text-xs text-[#6F6266]">
                                 Necesitaré ayuda más tarde.
                             </div>
                         </button>
@@ -301,15 +270,11 @@ const publicar = () => {
                         v-if="modoTiempo === 'ahora'"
                         class="mt-4 rounded-xl border border-[#E8DFE1] bg-[#FAF7F6] p-4"
                     >
-                        <p
-                            class="mb-3 text-sm font-semibold text-[#30171E]"
-                        >
+                        <p class="mb-3 text-sm font-semibold text-[#30171E]">
                             ¿Durante cuánto tiempo?
                         </p>
 
-                        <div
-                            class="grid grid-cols-2 gap-2 sm:grid-cols-4"
-                        >
+                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                             <button
                                 v-for="opcion in [
                                     {
@@ -337,11 +302,7 @@ const publicar = () => {
                                         ? 'border-[#7A1631] bg-[#7A1631] text-white'
                                         : 'border-[#E8DFE1] bg-white text-[#30171E] hover:bg-[#F4E8EC]'
                                 "
-                                @click="
-                                    seleccionarDuracion(
-                                        opcion.minutos,
-                                    )
-                                "
+                                @click="seleccionarDuracion(opcion.minutos)"
                             >
                                 {{ opcion.texto }}
                             </button>
@@ -417,11 +378,7 @@ const publicar = () => {
                         :disabled="form.processing"
                         class="rounded-xl bg-[#7A1631] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#5E1025] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        {{
-                            form.processing
-                                ? 'Publicando...'
-                                : 'Publicar SOS'
-                        }}
+                        {{ form.processing ? 'Publicando...' : 'Publicar SOS' }}
                     </button>
                 </div>
             </form>

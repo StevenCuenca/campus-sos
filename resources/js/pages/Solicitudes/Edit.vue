@@ -66,7 +66,6 @@ const actualizar = () => {
 
     <main class="min-h-screen bg-[#F8F5F3] p-4 md:p-8">
         <div class="mx-auto w-full max-w-4xl">
-
             <!-- ENCABEZADO -->
             <section class="mb-8">
                 <p
@@ -75,9 +74,7 @@ const actualizar = () => {
                     CAMPUSSOS
                 </p>
 
-                <h1
-                    class="text-2xl font-bold text-[#30171E] md:text-3xl"
-                >
+                <h1 class="text-2xl font-bold text-[#30171E] md:text-3xl">
                     Editar SOS
                 </h1>
 
@@ -102,7 +99,7 @@ const actualizar = () => {
                     <input
                         v-model="form.titulo"
                         type="text"
-                        class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none transition focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
+                        class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] transition outline-none focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
                     />
 
                     <p
@@ -124,7 +121,7 @@ const actualizar = () => {
                     <textarea
                         v-model="form.descripcion"
                         rows="4"
-                        class="w-full resize-none rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none transition focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
+                        class="w-full resize-none rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] transition outline-none focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
                     ></textarea>
 
                     <p
@@ -137,7 +134,6 @@ const actualizar = () => {
 
                 <!-- CATEGORÍA + UBICACIÓN -->
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-
                     <!-- CATEGORÍA -->
                     <div>
                         <label
@@ -150,25 +146,15 @@ const actualizar = () => {
                             v-model="form.categoria"
                             class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none focus:border-[#7A1631]"
                         >
-                            <option value="prestamo">
-                                Préstamo
-                            </option>
+                            <option value="prestamo">Préstamo</option>
 
-                            <option value="academico">
-                                Ayuda académica
-                            </option>
+                            <option value="academico">Ayuda académica</option>
 
-                            <option value="tecnologia">
-                                Tecnología
-                            </option>
+                            <option value="tecnologia">Tecnología</option>
 
-                            <option value="companero">
-                                Buscar compañero
-                            </option>
+                            <option value="companero">Buscar compañero</option>
 
-                            <option value="otro">
-                                Otro
-                            </option>
+                            <option value="otro">Otro</option>
                         </select>
 
                         <p
@@ -190,7 +176,7 @@ const actualizar = () => {
                         <input
                             v-model="form.ubicacion"
                             type="text"
-                            class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none transition focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
+                            class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] transition outline-none focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
                         />
 
                         <p
@@ -214,17 +200,11 @@ const actualizar = () => {
                         v-model="form.urgencia"
                         class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none focus:border-[#7A1631]"
                     >
-                        <option value="baja">
-                            🟢 Baja
-                        </option>
+                        <option value="baja">🟢 Baja</option>
 
-                        <option value="media">
-                            🟡 Media
-                        </option>
+                        <option value="media">🟡 Media</option>
 
-                        <option value="alta">
-                            🔴 Alta
-                        </option>
+                        <option value="alta">🔴 Alta</option>
                     </select>
 
                     <p
@@ -238,9 +218,7 @@ const actualizar = () => {
                 <!-- HORARIO -->
                 <section class="border-t border-[#E8DFE1] pt-6">
                     <div class="mb-5">
-                        <h2
-                            class="text-lg font-bold text-[#30171E]"
-                        >
+                        <h2 class="text-lg font-bold text-[#30171E]">
                             Horario del SOS
                         </h2>
 
@@ -264,7 +242,7 @@ const actualizar = () => {
                             <input
                                 v-model="form.inicia_en"
                                 type="datetime-local"
-                                class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none transition focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
+                                class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] transition outline-none focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
                             />
 
                             <p
@@ -286,7 +264,7 @@ const actualizar = () => {
                             <input
                                 v-model="form.expira_en"
                                 type="datetime-local"
-                                class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] outline-none transition focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
+                                class="w-full rounded-xl border border-[#E8DFE1] bg-white px-4 py-3 text-[#30171E] transition outline-none focus:border-[#7A1631] focus:ring-2 focus:ring-[#7A1631]/10"
                             />
 
                             <p
@@ -316,9 +294,7 @@ const actualizar = () => {
                         class="rounded-xl bg-[#7A1631] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#5E1025] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {{
-                            form.processing
-                                ? 'Guardando...'
-                                : 'Guardar cambios'
+                            form.processing ? 'Guardando...' : 'Guardar cambios'
                         }}
                     </button>
                 </div>

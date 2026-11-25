@@ -53,6 +53,20 @@ class User extends Authenticatable
         return $this->hasMany(Solicitud::class);
     }
 
+    public function valoracionesRecibidas(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->hasManyThrough(
+            ValoracionColaboracion::class,
+            Colaboracion::class,
+            'colaborador_id',
+            'colaboracion_id',
+            'id',
+            'id'
+        )
+            ->where('colaboracions.estado', 'confirmada')
+            ->whereNotNull('colaboracions.confirmada_en');
+    }
+
     public function facultad(): BelongsTo
 {
     return $this->belongsTo(Facultad::class, 'facultad_id');

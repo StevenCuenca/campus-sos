@@ -3,18 +3,30 @@ import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
     CalendarDays,
+    CircleCheck,
+    ClipboardList,
     Clock3,
+    HandHeart,
     MapPin,
     Plus,
     Radio,
+    Search,
     Siren,
+    Trophy,
 } from '@lucide/vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 interface Estadisticas {
     total: number;
     activas: number;
     programadas: number;
     expiradas: number;
+    en_proceso: number;
+    completadas: number;
+    confirmadas: number;
+    colaboraciones: number;
+    ayudas_confirmadas: number;
+    puntos: number;
 }
 
 interface Solicitud {
@@ -22,6 +34,7 @@ interface Solicitud {
     titulo: string;
     ubicacion: string;
     urgencia: string;
+    estado: string;
     estado_temporal: 'programada' | 'activa' | 'expirada';
     inicia_en: string | null;
     expira_en: string | null;
@@ -43,61 +56,216 @@ defineOptions({
     },
 });
 
-const activas = () =>
-    props.recientes.filter(
-        (solicitud) => solicitud.estado_temporal === 'activa',
-    );
+const ahora = ref(Date.now());
 
-const programadas = () =>
-    props.recientes.filter(
-        (solicitud) => solicitud.estado_temporal === 'programada',
-    );
+let temporizador: ReturnType<typeof setInterval> | undefined;
 
-const formatearHora = (fecha: string | null) => {
-    if (!fecha) return '--:--';
+onMounted(() => {
+    temporizador = setInterval(() => {
+        ahora.value = Date.now();
+    }, 1000);
+});
 
-    return new Date(fecha).toLocaleTimeString('es-EC', {
+onUnmounted(() => {
+    if (temporizador !== undefined) {
+        clearInterval(temporizador);
+    }
+});
+
+const numero = (valor: number) => new Intl.NumberFormat('es-EC').format(valor);
+
+const indicadores = computed(() => [
+    {
+        titulo: 'SOS publicados',
+        valor: props.estadisticas.total,
+        icono: Siren,
+        detalle: 'Todas tus solicitudes',
+        color: 'bg-[#F8E9ED] text-[#861832]',
+    },
+    {
+        titulo: 'SOS activos',
+        valor: props.estadisticas.activas,
+        icono: Radio,
+        detalle: 'Disponibles para recibir ayuda',
+        color: 'bg-[#F8E9ED] text-[#861832]',
+    },
+    {
+        titulo: 'Mis colaboraciones',
+        valor: props.estadisticas.colaboraciones,
+        icono: HandHeart,
+        detalle: 'Ofertas de ayuda realizadas',
+        color: 'bg-[#EDE9FE] text-[#6D28D9]',
+    },
+    {
+        titulo: 'Ayudas confirmadas',
+        valor: props.estadisticas.ayudas_confirmadas,
+        icono: CircleCheck,
+        detalle: 'Contribuciones verificadas',
+        color: 'bg-[#DCFCE7] text-[#166534]',
+    },
+]);
+
+const estados = computed(() => [
+    {
+        titulo: 'Activas',
+        valor: props.estadisticas.activas,
+        color: '#861832',
+    },
+    {
+        titulo: 'Programadas',
+        valor: props.estadisticas.programadas,
+        color: '#D29AAA',
+    },
+    {
+        titulo: 'En proceso',
+        valor: props.estadisticas.en_proceso,
+        color: '#2563EB',
+    },
+    {
+        titulo: 'Por confirmar',
+        valor: props.estadisticas.completadas,
+        color: '#7C3AED',
+    },
+    {
+        titulo: 'Confirmadas',
+        valor: props.estadisticas.confirmadas,
+        color: '#16A34A',
+    },
+    {
+        titulo: 'Expiradas',
+        valor: props.estadisticas.expiradas,
+        color: '#9CA3AF',
+    },
+]);
+
+const accesos = [
+    {
+        titulo: 'Publicar SOS',
+        descripcion: 'Solicita ayuda a tu comunidad.',
+        href: '/solicitudes/create',
+        icono: Plus,
+    },
+    {
+        titulo: 'Explorar SOS',
+        descripcion: 'Encuentra estudiantes que necesitan ayuda.',
+        href: '/explorar',
+        icono: Search,
+    },
+    {
+        titulo: 'Mis SOS',
+        descripcion: 'Gestiona tus solicitudes y ofertas.',
+        href: '/solicitudes',
+        icono: ClipboardList,
+    },
+    {
+        titulo: 'Mis colaboraciones',
+        descripcion: 'Consulta el progreso de tus ayudas.',
+        href: '/colaboraciones',
+        icono: HandHeart,
+    },
+];
+
+const obtenerEstado = (solicitud: Solicitud): string => {
+    if (solicitud.estado !== 'activa') {
+        return solicitud.estado;
+    }
+
+    if (
+        solicitud.inicia_en &&
+        ahora.value < new Date(solicitud.inicia_en).getTime()
+    ) {
+        return 'programada';
+    }
+
+    if (
+        solicitud.expira_en &&
+        ahora.value >= new Date(solicitud.expira_en).getTime()
+    ) {
+        return 'expirada';
+    }
+
+    return 'activa';
+};
+
+const estadosVisuales: Record<string, { texto: string; clase: string }> = {
+    activa: {
+        texto: 'Activa',
+        clase: 'bg-[#F8E9ED] text-[#861832]',
+    },
+    programada: {
+        texto: 'Programada',
+        clase: 'bg-[#FEF3C7] text-[#92400E]',
+    },
+    expirada: {
+        texto: 'Expirada',
+        clase: 'bg-[#F3F4F6] text-[#4B5563]',
+    },
+    en_proceso: {
+        texto: 'En proceso',
+        clase: 'bg-[#DBEAFE] text-[#1D4ED8]',
+    },
+    completada: {
+        texto: 'Por confirmar',
+        clase: 'bg-[#EDE9FE] text-[#6D28D9]',
+    },
+    confirmada: {
+        texto: 'Confirmada',
+        clase: 'bg-[#DCFCE7] text-[#166534]',
+    },
+};
+
+const estadoVisual = (solicitud: Solicitud) =>
+    estadosVisuales[obtenerEstado(solicitud)] ?? {
+        texto: solicitud.estado,
+        clase: 'bg-[#F3F4F6] text-[#4B5563]',
+    };
+
+const solicitudActiva = computed(() =>
+    props.recientes.find((solicitud) => obtenerEstado(solicitud) === 'activa'),
+);
+
+const programadas = computed(() =>
+    props.recientes
+        .filter((solicitud) => obtenerEstado(solicitud) === 'programada')
+        .sort(
+            (a, b) =>
+                new Date(a.inicia_en ?? 0).getTime() -
+                new Date(b.inicia_en ?? 0).getTime(),
+        ),
+);
+
+const formatearFecha = (fecha: string | null) => {
+    if (!fecha) return 'Sin fecha';
+
+    return new Date(fecha).toLocaleString('es-EC', {
+        day: '2-digit',
+        month: 'short',
         hour: '2-digit',
         minute: '2-digit',
     });
 };
 
-const formatearDia = (fecha: string | null) => {
-    if (!fecha) return 'Sin fecha';
-
-    return new Date(fecha)
-        .toLocaleDateString('es-EC', {
-            day: '2-digit',
-            month: 'short',
-        })
-        .toUpperCase();
-};
-
 const tiempoRestante = (fecha: string | null) => {
     if (!fecha) return 'Sin límite';
 
-    const diferencia = new Date(fecha).getTime() - new Date().getTime();
+    const diferencia = new Date(fecha).getTime() - ahora.value;
 
-    if (diferencia <= 0) {
-        return 'Expirada';
-    }
+    if (diferencia <= 0) return 'Expirada';
 
-    const minutos = Math.floor(diferencia / 60000);
+    const minutos = Math.ceil(diferencia / 60000);
 
-    if (minutos < 60) {
-        return `${minutos} min`;
-    }
+    if (minutos < 60) return `${minutos} min`;
 
     const horas = Math.floor(minutos / 60);
     const resto = minutos % 60;
 
     if (horas < 24) {
-        return resto > 0 ? `${horas}h ${resto}m` : `${horas}h`;
+        return `${horas}h ${resto}m`;
     }
 
     const dias = Math.floor(horas / 24);
 
-    return `${dias} día${dias > 1 ? 's' : ''}`;
+    return `${dias} día${dias === 1 ? '' : 's'}`;
 };
 
 const anchoTiempo = (solicitud: Solicitud) => {
@@ -107,403 +275,491 @@ const anchoTiempo = (solicitud: Solicitud) => {
 
     const inicio = new Date(solicitud.inicia_en).getTime();
     const fin = new Date(solicitud.expira_en).getTime();
-    const ahora = new Date().getTime();
 
-    if (ahora <= inicio) return '100%';
-    if (ahora >= fin) return '0%';
+    if (fin <= inicio) return '0%';
 
-    const total = fin - inicio;
-    const restante = fin - ahora;
+    const porcentaje = ((fin - ahora.value) / (fin - inicio)) * 100;
 
-    return `${Math.max(0, Math.min(100, (restante / total) * 100))}%`;
+    return `${Math.max(0, Math.min(100, porcentaje))}%`;
+};
+
+const porcentajeEstado = (valor: number) => {
+    if (props.estadisticas.total === 0) return 0;
+
+    return Math.round((valor / props.estadisticas.total) * 100);
 };
 </script>
 
 <template>
-    <Head title="CampusSOS" />
+    <Head title="Inicio | CampusSOS" />
 
     <main class="min-h-full bg-[#FBF8F6] text-[#321C22]">
-        <!-- CABECERA -->
-        <div class="px-6 pt-8 pb-5 md:px-10">
-            <div
-                class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
+        <div class="mx-auto max-w-[1600px] space-y-7 px-5 py-8 md:px-10">
+            <!-- CABECERA -->
+            <header
+                class="flex flex-col gap-5 border-b border-[#EADDE0] pb-6 md:flex-row md:items-end md:justify-between"
             >
                 <div>
                     <div
-                        class="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.22em] text-[#9A5365] uppercase"
+                        class="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#9A5365] uppercase"
                     >
-                        <span
-                            class="inline-block size-2 rounded-full bg-[#8A1835]"
-                        ></span>
-                        Campus activo
+                        <span class="size-2 rounded-full bg-[#861832]"></span>
+                        CampusSOS · Comunidad universitaria
                     </div>
 
                     <h1
-                        class="max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-[#431923] md:text-4xl"
+                        class="text-3xl font-semibold tracking-tight text-[#431923] md:text-4xl"
                     >
                         El pulso de tu campus.
                     </h1>
 
                     <p class="mt-2 max-w-xl text-sm leading-6 text-[#80656C]">
-                        Tus solicitudes, su tiempo y lo que necesita atención
-                        ahora mismo.
+                        Gestiona tus solicitudes, ayuda a otros estudiantes y
+                        descubre el impacto de tu participación.
                     </p>
                 </div>
 
                 <Link
                     href="/solicitudes/create"
-                    class="inline-flex items-center justify-center gap-2 rounded-full bg-[#861832] px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(134,24,50,0.18)] transition hover:-translate-y-0.5 hover:bg-[#701229]"
+                    class="inline-flex items-center justify-center gap-2 rounded-full bg-[#861832] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#701229]"
                 >
                     <Plus class="size-4" />
                     Nuevo SOS
                 </Link>
-            </div>
-        </div>
+            </header>
 
-        <!-- LÍNEA DECORATIVA -->
-        <div class="px-6 md:px-10">
-            <div class="h-px bg-[#EADDE0]"></div>
-        </div>
-
-        <!-- GRID PRINCIPAL -->
-        <div
-            class="grid gap-5 px-6 py-7 md:px-10 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.75fr)]"
-        >
-            <!-- CAMPUS PULSE -->
-            <section
-                class="relative overflow-hidden rounded-[28px] bg-[#7D1730] p-6 text-white shadow-[0_18px_50px_rgba(82,19,35,0.14)] md:p-8"
-            >
-                <!-- Decoración -->
-                <div
-                    class="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full border border-white/10"
-                ></div>
-
-                <div
-                    class="pointer-events-none absolute -top-5 -right-5 size-40 rounded-full border border-white/10"
-                ></div>
-
-                <div class="relative">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <Radio class="size-4 text-[#F6B8C7]" />
-
-                            <span
-                                class="text-xs font-bold tracking-[0.2em] text-[#F6CFD8] uppercase"
-                            >
-                                Campus Pulse
-                            </span>
-                        </div>
-
-                        <span
-                            class="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80"
-                        >
-                            En vivo
-                        </span>
+            <!-- INDICADORES PRINCIPALES -->
+            <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <article
+                    v-for="indicador in indicadores"
+                    :key="indicador.titulo"
+                    class="rounded-2xl border border-[#E9DDE0] bg-white p-5 shadow-sm"
+                >
+                    <div
+                        class="mb-4 flex size-11 items-center justify-center rounded-xl"
+                        :class="indicador.color"
+                    >
+                        <component :is="indicador.icono" class="size-5" />
                     </div>
 
-                    <!-- SI HAY SOS ACTIVOS -->
-                    <div v-if="activas().length > 0" class="mt-10">
-                        <p class="text-sm font-medium text-white/60">
-                            Necesita atención ahora
+                    <p class="text-sm font-medium text-[#80656C]">
+                        {{ indicador.titulo }}
+                    </p>
+
+                    <p
+                        class="mt-1 text-3xl font-semibold tracking-tight text-[#431923]"
+                    >
+                        {{ numero(indicador.valor) }}
+                    </p>
+
+                    <p class="mt-2 text-xs text-[#80656C]">
+                        {{ indicador.detalle }}
+                    </p>
+                </article>
+            </section>
+
+            <!-- PUNTOS Y CAMPUS PULSE -->
+            <section
+                class="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+            >
+                <!-- IMPACTO PERSONAL -->
+                <article
+                    class="relative overflow-hidden rounded-[28px] bg-[#7D1730] p-7 text-white shadow-lg md:p-9"
+                >
+                    <div
+                        class="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full border border-white/15"
+                    ></div>
+
+                    <div
+                        class="pointer-events-none absolute -top-8 -right-5 size-44 rounded-full border border-white/15"
+                    ></div>
+
+                    <div class="relative">
+                        <div class="flex items-center justify-between gap-3">
+                            <p
+                                class="text-xs font-bold tracking-[0.18em] text-[#F6CFD8] uppercase"
+                            >
+                                Tu impacto en el campus
+                            </p>
+
+                            <div
+                                class="flex size-12 items-center justify-center rounded-2xl bg-white/15"
+                            >
+                                <Trophy class="size-6 text-white" />
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex items-baseline gap-3">
+                            <span
+                                class="text-6xl font-semibold tracking-tight text-white"
+                            >
+                                {{ numero(estadisticas.puntos) }}
+                            </span>
+
+                            <span class="text-xl text-[#F6CFD8]"> puntos </span>
+                        </div>
+
+                        <p
+                            class="mt-4 max-w-md text-sm leading-6 text-[#F6CFD8]"
+                        >
+                            Has realizado
+                            {{ numero(estadisticas.ayudas_confirmadas) }}
+                            ayudas confirmadas. Cada colaboración verificada
+                            suma 10 puntos a tu contribución.
                         </p>
 
-                        <h2
-                            class="mt-2 max-w-xl text-3xl font-semibold tracking-[-0.03em] md:text-4xl"
+                        <Link
+                            href="/ranking"
+                            class="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#7D1730] transition hover:bg-[#F8E9ED]"
                         >
-                            {{ activas()[0].titulo }}
+                            Ver ranking interfacultades
+                            <ArrowRight class="size-4" />
+                        </Link>
+                    </div>
+                </article>
+
+                <!-- SOS ACTIVO -->
+                <article
+                    class="rounded-[28px] border border-[#E9DDE0] bg-white p-7 shadow-sm"
+                >
+                    <div class="flex items-center justify-between">
+                        <p
+                            class="text-xs font-bold tracking-[0.18em] text-[#9A5365] uppercase"
+                        >
+                            Campus Pulse
+                        </p>
+
+                        <Radio class="size-5 text-[#861832]" />
+                    </div>
+
+                    <div v-if="solicitudActiva" class="mt-6">
+                        <p class="text-sm text-[#80656C]">
+                            SOS activo reciente
+                        </p>
+
+                        <h2 class="mt-2 text-2xl font-semibold text-[#431923]">
+                            {{ solicitudActiva.titulo }}
                         </h2>
 
-                        <div
-                            class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/70"
+                        <p
+                            class="mt-3 flex items-center gap-2 text-sm text-[#80656C]"
                         >
-                            <span class="flex items-center gap-2">
-                                <MapPin class="size-4" />
-                                {{ activas()[0].ubicacion }}
-                            </span>
+                            <MapPin class="size-4 shrink-0" />
+                            {{ solicitudActiva.ubicacion }}
+                        </p>
 
-                            <span class="capitalize">
-                                Prioridad {{ activas()[0].urgencia }}
-                            </span>
-                        </div>
+                        <div class="mt-6">
+                            <p class="text-xs font-medium text-[#80656C]">
+                                Tiempo restante
+                            </p>
 
-                        <!-- TIEMPO -->
-                        <div
-                            class="mt-10 grid gap-6 md:grid-cols-[auto_1fr] md:items-end"
-                        >
-                            <div>
-                                <p
-                                    class="text-[11px] font-bold tracking-[0.2em] text-white/50 uppercase"
-                                >
-                                    Tiempo restante
-                                </p>
+                            <p
+                                class="mt-1 text-3xl font-semibold text-[#861832]"
+                            >
+                                {{ tiempoRestante(solicitudActiva.expira_en) }}
+                            </p>
 
-                                <p
-                                    class="mt-1 text-4xl font-semibold tracking-tight"
-                                >
-                                    {{ tiempoRestante(activas()[0].expira_en) }}
-                                </p>
-                            </div>
-
-                            <div class="pb-2">
+                            <div
+                                class="mt-4 h-2 overflow-hidden rounded-full bg-[#F0E3E7]"
+                            >
                                 <div
-                                    class="h-1.5 overflow-hidden rounded-full bg-black/20"
-                                >
-                                    <div
-                                        class="h-full rounded-full bg-[#F5C1CD] transition-all"
-                                        :style="{
-                                            width: anchoTiempo(activas()[0]),
-                                        }"
-                                    ></div>
-                                </div>
-
-                                <div
-                                    class="mt-2 flex justify-between text-[11px] text-white/45"
-                                >
-                                    <span>
-                                        {{
-                                            formatearHora(
-                                                activas()[0].inicia_en,
-                                            )
-                                        }}
-                                    </span>
-
-                                    <span>
-                                        {{
-                                            formatearHora(
-                                                activas()[0].expira_en,
-                                            )
-                                        }}
-                                    </span>
-                                </div>
+                                    class="h-full rounded-full bg-[#861832] transition-all"
+                                    :style="{
+                                        width: anchoTiempo(solicitudActiva),
+                                    }"
+                                ></div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- SIN ACTIVOS -->
-                    <div v-else class="mt-12 max-w-lg">
-                        <p class="text-5xl font-semibold">Todo tranquilo.</p>
+                    <div v-else class="mt-6">
+                        <div
+                            class="flex size-12 items-center justify-center rounded-2xl bg-[#F8E9ED]"
+                        >
+                            <Clock3 class="size-6 text-[#861832]" />
+                        </div>
 
-                        <p class="mt-4 text-sm leading-6 text-white/65">
-                            No tienes ningún SOS activo en este momento. Puedes
-                            programar uno o publicar una necesidad inmediata.
+                        <h2 class="mt-4 text-xl font-semibold text-[#431923]">
+                            {{
+                                estadisticas.activas > 0
+                                    ? 'Tienes solicitudes activas registradas'
+                                    : 'No tienes SOS activos registrados'
+                            }}
+                        </h2>
+
+                        <p class="mt-2 text-sm leading-6 text-[#80656C]">
+                            Consulta todas tus solicitudes y su estado actual
+                            desde tu historial.
+                        </p>
+                    </div>
+
+                    <Link
+                        href="/solicitudes"
+                        class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#861832]"
+                    >
+                        Ver mis solicitudes
+                        <ArrowRight class="size-4" />
+                    </Link>
+                </article>
+            </section>
+
+            <!-- ACCESOS RAPIDOS -->
+            <section>
+                <h2 class="text-xl font-semibold text-[#431923]">
+                    Accesos rápidos
+                </h2>
+
+                <p class="mt-1 text-sm text-[#80656C]">
+                    Todo lo que necesitas para participar en CampusSOS.
+                </p>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <Link
+                        v-for="acceso in accesos"
+                        :key="acceso.href"
+                        :href="acceso.href"
+                        class="group rounded-2xl border border-[#E9DDE0] bg-white p-5 transition hover:-translate-y-1 hover:border-[#CDA8B2] hover:shadow-md"
+                    >
+                        <div class="flex items-center justify-between">
+                            <div
+                                class="flex size-11 items-center justify-center rounded-xl bg-[#F8E9ED] text-[#861832]"
+                            >
+                                <component :is="acceso.icono" class="size-5" />
+                            </div>
+
+                            <ArrowRight
+                                class="size-4 text-[#861832] transition group-hover:translate-x-1"
+                            />
+                        </div>
+
+                        <h3 class="mt-4 font-semibold text-[#431923]">
+                            {{ acceso.titulo }}
+                        </h3>
+
+                        <p class="mt-2 text-xs leading-5 text-[#80656C]">
+                            {{ acceso.descripcion }}
+                        </p>
+                    </Link>
+                </div>
+            </section>
+
+            <!-- ESTADOS Y ACTIVIDAD RECIENTE -->
+            <section
+                class="grid gap-5 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]"
+            >
+                <!-- DISTRIBUCION DE ESTADOS -->
+                <article
+                    class="rounded-[28px] border border-[#E9DDE0] bg-white p-6"
+                >
+                    <h2 class="text-xl font-semibold text-[#431923]">
+                        Estado de mis SOS
+                    </h2>
+
+                    <p class="mt-1 text-sm text-[#80656C]">
+                        Distribución de tus solicitudes publicadas.
+                    </p>
+
+                    <div class="mt-6 space-y-5">
+                        <div v-for="estado in estados" :key="estado.titulo">
+                            <div
+                                class="mb-2 flex items-center justify-between gap-3 text-sm"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="size-2 rounded-full"
+                                        :style="{
+                                            backgroundColor: estado.color,
+                                        }"
+                                    ></span>
+
+                                    <span class="text-[#664850]">
+                                        {{ estado.titulo }}
+                                    </span>
+                                </div>
+
+                                <span class="font-semibold text-[#431923]">
+                                    {{ numero(estado.valor) }}
+                                </span>
+                            </div>
+
+                            <div
+                                class="h-1.5 overflow-hidden rounded-full bg-[#F3ECEE]"
+                            >
+                                <div
+                                    class="h-full rounded-full"
+                                    :style="{
+                                        width: `${porcentajeEstado(estado.valor)}%`,
+                                        backgroundColor: estado.color,
+                                    }"
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SOLICITUDES RECIENTES -->
+                <article
+                    class="rounded-[28px] border border-[#E9DDE0] bg-white p-6"
+                >
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-3"
+                    >
+                        <div>
+                            <h2 class="text-xl font-semibold text-[#431923]">
+                                Actividad reciente
+                            </h2>
+
+                            <p class="mt-1 text-sm text-[#80656C]">
+                                Tus últimas solicitudes publicadas.
+                            </p>
+                        </div>
+
+                        <Link
+                            href="/solicitudes"
+                            class="flex items-center gap-2 text-sm font-semibold text-[#861832]"
+                        >
+                            Ver todas
+                            <ArrowRight class="size-4" />
+                        </Link>
+                    </div>
+
+                    <div v-if="recientes.length" class="mt-5 space-y-3">
+                        <div
+                            v-for="solicitud in recientes"
+                            :key="solicitud.id"
+                            class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#EDE3E6] p-4"
+                        >
+                            <div class="flex min-w-0 items-center gap-3">
+                                <div
+                                    class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#F8E9ED] text-[#861832]"
+                                >
+                                    <Siren class="size-5" />
+                                </div>
+
+                                <div class="min-w-0">
+                                    <p
+                                        class="text-sm font-semibold break-words text-[#431923]"
+                                    >
+                                        {{ solicitud.titulo }}
+                                    </p>
+
+                                    <p
+                                        class="mt-1 flex items-center gap-1 text-xs text-[#80656C]"
+                                    >
+                                        <MapPin class="size-3.5 shrink-0" />
+                                        {{ solicitud.ubicacion }}
+                                    </p>
+
+                                    <p
+                                        class="mt-1 text-xs text-[#80656C] capitalize"
+                                    >
+                                        Prioridad: {{ solicitud.urgencia }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <span
+                                class="rounded-full px-3 py-1.5 text-xs font-semibold"
+                                :class="estadoVisual(solicitud).clase"
+                            >
+                                {{ estadoVisual(solicitud).texto }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div
+                        v-else
+                        class="mt-6 rounded-2xl bg-[#FBF6F7] px-5 py-10 text-center"
+                    >
+                        <ClipboardList class="mx-auto size-9 text-[#9A5365]" />
+
+                        <p class="mt-3 font-medium text-[#431923]">
+                            Todavía no tienes solicitudes.
                         </p>
 
                         <Link
                             href="/solicitudes/create"
-                            class="mt-7 inline-flex items-center gap-2 text-sm font-semibold"
+                            class="mt-3 inline-flex text-sm font-semibold text-[#861832]"
                         >
-                            Publicar ahora
-                            <ArrowRight class="size-4" />
+                            Publicar mi primer SOS
                         </Link>
                     </div>
+                </article>
+            </section>
+
+            <!-- AGENDA SOS -->
+            <section
+                class="rounded-[28px] border border-[#E9DDE0] bg-white p-6"
+            >
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-semibold text-[#431923]">
+                            Tu agenda SOS
+                        </h2>
+
+                        <p class="mt-1 text-sm text-[#80656C]">
+                            Solicitudes programadas recientemente.
+                        </p>
+                    </div>
+
+                    <CalendarDays class="size-6 text-[#861832]" />
+                </div>
+
+                <div
+                    v-if="programadas.length"
+                    class="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+                >
+                    <article
+                        v-for="solicitud in programadas"
+                        :key="solicitud.id"
+                        class="rounded-2xl border border-[#EDE3E6] p-4"
+                    >
+                        <p class="text-xs font-semibold text-[#861832]">
+                            {{ formatearFecha(solicitud.inicia_en) }}
+                        </p>
+
+                        <p class="mt-2 font-semibold text-[#431923]">
+                            {{ solicitud.titulo }}
+                        </p>
+
+                        <p class="mt-2 text-sm text-[#80656C]">
+                            {{ solicitud.ubicacion }}
+                        </p>
+                    </article>
+                </div>
+
+                <div v-else class="mt-5 rounded-2xl bg-[#FBF6F7] p-5">
+                    <p class="text-sm text-[#664850]">
+                        {{
+                            estadisticas.programadas > 0
+                                ? 'Tienes solicitudes programadas en tu historial.'
+                                : 'No tienes solicitudes programadas registradas.'
+                        }}
+                    </p>
+
+                    <Link
+                        :href="
+                            estadisticas.programadas > 0
+                                ? '/solicitudes'
+                                : '/solicitudes/create'
+                        "
+                        class="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#861832]"
+                    >
+                        {{
+                            estadisticas.programadas > 0
+                                ? 'Consultar solicitudes'
+                                : 'Programar un SOS'
+                        }}
+                        <ArrowRight class="size-4" />
+                    </Link>
                 </div>
             </section>
 
-            <!-- ACTIVIDAD -->
-            <aside class="rounded-[28px] border border-[#E9DDE0] bg-white p-6">
-                <p
-                    class="text-xs font-bold tracking-[0.18em] text-[#A06A78] uppercase"
-                >
-                    Tu actividad
-                </p>
-
-                <div class="mt-7">
-                    <span
-                        class="text-6xl font-semibold tracking-[-0.06em] text-[#66172B]"
-                    >
-                        {{ estadisticas.total.toString().padStart(2, '0') }}
-                    </span>
-
-                    <p class="mt-2 text-sm text-[#82666E]">SOS publicados</p>
-                </div>
-
-                <div class="my-7 h-px bg-[#EEE4E6]"></div>
-
-                <div class="space-y-5">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <span
-                                class="size-2 rounded-full bg-[#8B1736]"
-                            ></span>
-                            <span class="text-sm text-[#664850]">
-                                Activos
-                            </span>
-                        </div>
-
-                        <strong class="text-[#431923]">
-                            {{ estadisticas.activas }}
-                        </strong>
-                    </div>
-
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <span
-                                class="size-2 rounded-full bg-[#D29AAA]"
-                            ></span>
-                            <span class="text-sm text-[#664850]">
-                                Programados
-                            </span>
-                        </div>
-
-                        <strong class="text-[#431923]">
-                            {{ estadisticas.programadas }}
-                        </strong>
-                    </div>
-
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <span
-                                class="size-2 rounded-full bg-[#D8D0D2]"
-                            ></span>
-                            <span class="text-sm text-[#664850]">
-                                Expirados
-                            </span>
-                        </div>
-
-                        <strong class="text-[#431923]">
-                            {{ estadisticas.expiradas }}
-                        </strong>
-                    </div>
-                </div>
-
-                <Link
-                    href="/solicitudes"
-                    class="mt-8 flex items-center justify-between rounded-2xl bg-[#F8F1F3] px-4 py-3 text-sm font-semibold text-[#781A32] transition hover:bg-[#F1E2E6]"
-                >
-                    Ver mi historial
-                    <ArrowRight class="size-4" />
-                </Link>
-            </aside>
-        </div>
-
-        <!-- PRÓXIMAMENTE -->
-        <section class="px-6 pb-10 md:px-10">
-            <div
-                class="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.75fr)]"
+            <footer
+                class="border-t border-[#EADDE0] pt-5 text-center text-xs text-[#80656C]"
             >
-                <div
-                    class="rounded-[28px] border border-[#E9DDE0] bg-white p-6 md:p-8"
-                >
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p
-                                class="text-xs font-bold tracking-[0.18em] text-[#A06A78] uppercase"
-                            >
-                                Próximamente
-                            </p>
-
-                            <h2
-                                class="mt-2 text-xl font-semibold text-[#431923]"
-                            >
-                                Tu agenda SOS
-                            </h2>
-                        </div>
-
-                        <CalendarDays class="size-5 text-[#8B1736]" />
-                    </div>
-
-                    <!-- TIMELINE -->
-                    <div v-if="programadas().length > 0" class="mt-8">
-                        <div
-                            v-for="solicitud in programadas()"
-                            :key="solicitud.id"
-                            class="grid grid-cols-[62px_20px_1fr] gap-3"
-                        >
-                            <div class="pt-1 text-right">
-                                <p class="text-xs font-bold text-[#9A6472]">
-                                    {{ formatearDia(solicitud.inicia_en) }}
-                                </p>
-
-                                <p
-                                    class="mt-1 text-sm font-semibold text-[#4E2832]"
-                                >
-                                    {{ formatearHora(solicitud.inicia_en) }}
-                                </p>
-                            </div>
-
-                            <div class="flex flex-col items-center">
-                                <span
-                                    class="mt-1.5 size-3 rounded-full border-[3px] border-[#F4DDE3] bg-[#8B1736]"
-                                ></span>
-
-                                <div
-                                    class="min-h-16 w-px flex-1 bg-[#EADDE0]"
-                                ></div>
-                            </div>
-
-                            <div class="pb-7">
-                                <p class="font-semibold text-[#431923]">
-                                    {{ solicitud.titulo }}
-                                </p>
-
-                                <p
-                                    class="mt-1 flex items-center gap-1.5 text-sm text-[#846971]"
-                                >
-                                    <MapPin class="size-3.5" />
-                                    {{ solicitud.ubicacion }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div v-else class="mt-8 rounded-2xl bg-[#FBF6F7] px-5 py-7">
-                        <p class="text-sm font-medium text-[#654650]">
-                            No tienes SOS programados.
-                        </p>
-
-                        <p class="mt-1 text-xs text-[#967982]">
-                            Cuando programes uno, aparecerá aquí como parte de
-                            tu agenda.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- NUEVO SOS -->
-                <Link
-                    href="/solicitudes/create"
-                    class="group relative flex min-h-64 flex-col justify-between overflow-hidden rounded-[28px] bg-[#EEDDE1] p-7 transition hover:-translate-y-1"
-                >
-                    <div
-                        class="absolute -top-16 -right-16 size-52 rounded-full border border-[#CDA8B2]/50"
-                    ></div>
-
-                    <div
-                        class="relative flex size-12 items-center justify-center rounded-full bg-[#861832] text-white"
-                    >
-                        <Plus class="size-5" />
-                    </div>
-
-                    <div class="relative">
-                        <p
-                            class="text-xs font-bold tracking-[0.18em] text-[#9B5D6D] uppercase"
-                        >
-                            ¿Necesitas algo?
-                        </p>
-
-                        <h3
-                            class="mt-2 text-2xl font-semibold tracking-tight text-[#531A29]"
-                        >
-                            Lanza un SOS.
-                        </h3>
-
-                        <p
-                            class="mt-2 max-w-xs text-sm leading-6 text-[#80616A]"
-                        >
-                            Dile a tu comunidad qué necesitas y durante cuánto
-                            tiempo.
-                        </p>
-
-                        <div
-                            class="mt-5 flex items-center gap-2 text-sm font-bold text-[#7C1832]"
-                        >
-                            Crear solicitud
-                            <ArrowRight
-                                class="size-4 transition group-hover:translate-x-1"
-                            />
-                        </div>
-                    </div>
-                </Link>
-            </div>
-        </section>
+                CampusSOS · Una comunidad que crece ayudándose.
+            </footer>
+        </div>
     </main>
 </template>
